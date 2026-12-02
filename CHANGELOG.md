@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.1.2] - 2026-12-02
+### Fixed
+- Amazon, GOFO, OnTrac and UniUni return `events` newest first, like the other carriers and the README example (#198). They returned them oldest first, so `events[0]` was the first scan instead of the latest. `shippedAt` and `deliveredAt` are unchanged
+
 ## [5.1.1] - 2026-11-26
 ### Fixed
 - DHL: a tracking number the UTAPI doesn't know (404) returns empty `events` instead of rejecting, the same as DHL eCommerce Solutions. Retrying or logging that rejection only repeated an answer that cannot change

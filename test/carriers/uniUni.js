@@ -101,7 +101,7 @@ test('UniUni', { timeout: 30000 }, async (t) => {
             });
 
             for (let i = 1; i < actual.events.length; i++) {
-                assert(actual.events[i - 1].date <= actual.events[i].date, 'Events should be sorted chronologically (oldest first)');
+                assert(actual.events[i - 1].date >= actual.events[i].date, 'Events should be sorted newest first');
             }
         });
 
@@ -127,9 +127,9 @@ test('UniUni', { timeout: 30000 }, async (t) => {
 
             const actual = await new UniUni().track('UUS69V2651047477274');
 
-            assert.deepStrictEqual(actual.events.map(event => event.details), [190, 199, 202, 203]);
-            assert.deepStrictEqual(actual.events[1].address, { city: 'Dallas', state: 'TX' });
-            assert.strictEqual(actual.events[3].description, 'Delivered');
+            assert.deepStrictEqual(actual.events.map(event => event.details), [203, 202, 199, 190]);
+            assert.deepStrictEqual(actual.events[2].address, { city: 'Dallas', state: 'TX' });
+            assert.strictEqual(actual.events[0].description, 'Delivered');
             assert.strictEqual(actual.shippedAt.toISOString(), new Date(1790722248 * 1000).toISOString());
             assert.strictEqual(actual.deliveredAt.toISOString(), new Date(1791134461 * 1000).toISOString());
             assert.strictEqual(actual.estimatedDeliveryDate.earliest.toISOString(), '2026-10-05T00:00:00.000Z');

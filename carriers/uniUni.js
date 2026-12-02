@@ -95,6 +95,9 @@ function UniUni() {
             }
         }
 
+        // Return events newest first
+        results.events.reverse();
+
         return results;
     };
 }

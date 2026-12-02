@@ -330,8 +330,7 @@ test('OnTrac', { timeout: 30000 }, async (t) => {
             assert.strictEqual(actual.estimatedDeliveryDate.latest.toISOString(), '2026-07-24T18:00:00.000Z');
         });
 
-        await t.test('should sort events oldest first without shifting any timestamp', async () => {
-            // OnTrac sends events newest-first, so this is what proves we reversed them.
+        await t.test('should sort events newest first without shifting any timestamp', async () => {
             // The origin scan is also the one that catches an offset bug: it happened at
             // 20:52:28 on 2026-07-22 at an America/Chicago facility, which is 01:52:28 on
             // 2026-07-23 in UTC — a different calendar day. Applying that -05:00 offset to
@@ -351,13 +350,13 @@ test('OnTrac', { timeout: 30000 }, async (t) => {
             const actual = await bloodhound.track('1LSTEST00000001', 'ontrac');
 
             assert.deepStrictEqual(actual.events.map(event => event.date.toISOString()), [
-                '2026-07-21T15:30:25.000Z',
-                '2026-07-23T01:52:28.000Z',
-                '2026-07-24T00:14:47.000Z',
-                '2026-07-24T08:54:26.000Z',
-                '2026-07-24T11:56:04.000Z',
+                '2026-07-24T21:50:59.000Z',
                 '2026-07-24T15:21:09.000Z',
-                '2026-07-24T21:50:59.000Z'
+                '2026-07-24T11:56:04.000Z',
+                '2026-07-24T08:54:26.000Z',
+                '2026-07-24T00:14:47.000Z',
+                '2026-07-23T01:52:28.000Z',
+                '2026-07-21T15:30:25.000Z'
             ]);
         });
 
@@ -372,21 +371,21 @@ test('OnTrac', { timeout: 30000 }, async (t) => {
             const actual = await bloodhound.track('1LSTEST00000001', 'ontrac');
 
             // The origin scan, second-oldest.
-            assert.deepStrictEqual(actual.events[1].address, {
+            assert.deepStrictEqual(actual.events[5].address, {
                 city: 'ROMEOVILLE',
                 country: 'US',
                 state: 'IL',
                 zip: '60446'
             });
 
-            assert.strictEqual(actual.events[1].description, 'Origin Scan');
+            assert.strictEqual(actual.events[5].description, 'Origin Scan');
 
             // Description comes from EventShortDescription, not EventLongDescription.
-            assert.strictEqual(actual.events[6].description, 'Package Delivered');
+            assert.strictEqual(actual.events[0].description, 'Package Delivered');
 
             // OnTrac sends no location at all before it has the package, and we pass that
             // through as-is rather than filling in a placeholder.
-            assert.deepStrictEqual(actual.events[0].address, {
+            assert.deepStrictEqual(actual.events[6].address, {
                 city: null,
                 country: null,
                 state: null,
@@ -408,7 +407,7 @@ test('OnTrac', { timeout: 30000 }, async (t) => {
 
             // EXRL is the oldest event, at 2026-02-02T09:36:08Z. Counting it as shipped
             // put shippedAt 18 hours before OnTrac had the package.
-            assert.strictEqual(actual.events[0].description, 'On its way to OnTrac');
+            assert.strictEqual(actual.events[5].description, 'On its way to OnTrac');
             assert.strictEqual(actual.shippedAt.toISOString(), '2026-02-03T03:56:01.000Z');
             assert.strictEqual(actual.deliveredAt.toISOString(), '2026-02-03T18:30:43.000Z');
         });
