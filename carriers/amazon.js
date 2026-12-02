@@ -159,7 +159,7 @@ function Amazon() {
                 }
             }
         }
-        results.events.sort((a, b) => a.date - b.date);
+        results.events.sort((a, b) => b.date - a.date);
 
         return results;
     };

@@ -123,6 +123,9 @@ function OnTrac() {
             }
         }
 
+        // Return events newest first
+        results.events.reverse();
+
         return results;
     };
 }

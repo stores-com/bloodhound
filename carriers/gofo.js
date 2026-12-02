@@ -76,8 +76,8 @@ function GOFO() {
             }
         }
 
-        // Sort events chronologically (oldest first)
-        results.events.sort((a, b) => a.date - b.date);
+        // Sort events newest first
+        results.events.sort((a, b) => b.date - a.date);
 
         return results;
     };

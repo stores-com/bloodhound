@@ -118,14 +118,14 @@ test('GOFO', { timeout: 30000 }, async (t) => {
             }
         });
 
-        await t.test('should sort events chronologically', async () => {
+        await t.test('should sort events newest first', async () => {
             const actual = await bloodhound.track('CR000485623975', 'gofo');
 
             if (actual.events.length > 1) {
                 for (let i = 1; i < actual.events.length; i++) {
                     const prevDate = new Date(actual.events[i - 1].date);
                     const currDate = new Date(actual.events[i].date);
-                    assert(prevDate <= currDate, 'Events should be sorted chronologically (oldest first)');
+                    assert(prevDate >= currDate, 'Events should be sorted newest first');
                 }
             }
         });
