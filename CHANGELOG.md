@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.2.0] - 2026-12-10
+### Added
+- Averitt carrier (`carriers/averitt.js`). Needs no configuration: it reads Averitt's public LTL tracking page (https://tools.averitt.com/tracking/ltl/by-id) instead of Averitt's PRO Tracking API, which needs a key, so Averitt can change it without notice. `track()` accepts carrier `'averitt'` or `'averitt express'`. `guessCarrier()` never returns Averitt: a 10-digit PRO has no format that sets it apart from other carriers' numbers
+- A PRO shorter than 10 digits gets its leading zeros back, since Averitt finds a PRO only by all 10 digits
+- `events` holds at most two: the pickup (origin point, `shippedAt`) and the delivery (delivery point, `deliveredAt`). The page's Shipment Progression table was empty on every PRO checked, so it is not read
+- The page's dates have no UTC offset and are interpreted in `defaultTimezone`, like DHL, Pitney Bowes and USPS
+- A PRO Averitt lists as invalid returns empty `events`. A page with no shipment status rejects, so a change to the page surfaces as an error instead of empty `events`. A 4xx is not retried
+
 ## [5.1.2] - 2026-12-02
 ### Fixed
 - Amazon, GOFO, OnTrac and UniUni return `events` newest first, like the other carriers and the README example (#198). They returned them oldest first, so `events[0]` was the first scan instead of the latest. `shippedAt` and `deliveredAt` are unchanged

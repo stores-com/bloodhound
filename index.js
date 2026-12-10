@@ -1,4 +1,5 @@
 const Amazon = require('./carriers/amazon');
+const Averitt = require('./carriers/averitt');
 const DHL = require('./carriers/dhl');
 const FedEx = require('./carriers/fedEx');
 const GOFO = require('./carriers/gofo');
@@ -45,6 +46,7 @@ function Bloodhound(options) {
     }
 
     const amazon = new Amazon(options && options.amazon);
+    const averitt = new Averitt({ defaultTimezone: defaultTimezone });
     const dhl = new DHL(options && options.dhl);
     const fedEx = new FedEx(options && options.fedEx);
     const gofo = new GOFO(options && options.gofo);
@@ -121,6 +123,8 @@ function Bloodhound(options) {
 
         if (['amazon', 'amazon shipping'].includes(options.carrier)) {
             carrier = amazon;
+        } else if (['averitt', 'averitt express'].includes(options.carrier)) {
+            carrier = averitt;
         } else if (options.carrier === 'dhl') {
             carrier = dhl;
         } else if (options.carrier === 'fedex') {
