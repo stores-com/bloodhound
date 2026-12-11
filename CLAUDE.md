@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Bloodhound is a Node.js package that provides a unified interface for retrieving tracking data from multiple shipping carriers (Amazon, DHL, DHL eCommerce Solutions, FedEx, GOFO, OnTrac, Pitney Bowes, UniUni, UPS, USPS, XPO) in a common format. The package focuses on proper timestamp parsing with timezone handling and automatic carrier detection.
+Bloodhound is a Node.js package that provides a unified interface for retrieving tracking data from multiple shipping carriers (Amazon, Averitt, DHL, DHL eCommerce Solutions, FedEx, GOFO, OnTrac, Pitney Bowes, UniUni, UPS, USPS, XPO) in a common format. The package focuses on proper timestamp parsing with timezone handling and automatic carrier detection.
 
 **Note**: The UPS integration uses the OAuth 2.0 API via the @stores.com/ups package, which needs `client_id` and `client_secret` in its configuration.
 
@@ -24,7 +24,7 @@ There is no explicit lint command, but the project uses ESLint with configuratio
 
 ### Core Structure
 - `index.js`: Main entry point that instantiates carrier classes and provides the unified `track()` and `guessCarrier()` methods
-- `carriers/`: Individual carrier implementations (amazon.js, dhl.js, dhlEcommerceSolutions.js, fedEx.js, gofo.js, onTrac.js, pitneyBowes.js, uniUni.js, ups.js, usps.js, xpo.js)
+- `carriers/`: Individual carrier implementations (amazon.js, averitt.js, dhl.js, dhlEcommerceSolutions.js, fedEx.js, gofo.js, onTrac.js, pitneyBowes.js, uniUni.js, ups.js, usps.js, xpo.js)
 - `util/`: Utility modules for shared functionality
   - `checkDigit.js`: Validation utilities for tracking numbers
 
@@ -34,7 +34,7 @@ There is no explicit lint command, but the project uses ESLint with configuratio
    - `isTrackingNumberValid()`: Validates tracking number format
    - `track(trackingNumber, [options])`: `async`; resolves with tracking data in the standardized format
 
-2. **Timestamp Handling**: Carriers that supply a UTC offset are parsed directly. Carriers that supply a bare local timestamp (DHL, Pitney Bowes and USPS) are interpreted in the `defaultTimezone` option, falling back to the host machine's timezone; UPS falls back to UTC instead. Bloodhound does not geocode.
+2. **Timestamp Handling**: Carriers that supply a UTC offset are parsed directly. Carriers that supply a bare local timestamp (Averitt, DHL, Pitney Bowes and USPS) are interpreted in the `defaultTimezone` option, falling back to the host machine's timezone; UPS falls back to UTC instead. Bloodhound does not geocode.
 
 3. **Caching Strategy**: Bloodhound keeps no cache of its own; the carrier client packages it wraps cache their own access tokens.
 
