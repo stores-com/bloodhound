@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.3.0] - 2026-12-15
+### Added
+- TForce Freight carrier (`carriers/tforceFreight.js`). Needs no configuration: it submits the form on TForce Freight's public tracking page (https://www.tforcefreight.com/ltl/apps/Tracking) instead of calling TForce Freight's Tracking API, which is only open to its customers, so TForce Freight can change it without notice. `track()` accepts carrier `'tforce freight'`. `guessCarrier()` never returns TForce Freight: its 9-digit tracking numbers can also pass XPO's check digit
+- A tracking number shorter than 9 digits gets its leading zeros back
+- `events` are the page's Shipment Progress rows. `shippedAt` is the picked-up row and `deliveredAt` is the delivered row
+- The page's dates have no UTC offset and are interpreted in `defaultTimezone`, like Averitt, DHL, Pitney Bowes and USPS
+- A tracking number TForce Freight doesn't know returns empty `events`. A page with no result for the tracking number rejects, so a change to the page surfaces as an error instead of empty `events`. A 4xx is not retried
+
 ## [5.2.0] - 2026-12-10
 ### Added
 - Averitt carrier (`carriers/averitt.js`). Needs no configuration: it reads Averitt's public LTL tracking page (https://tools.averitt.com/tracking/ltl/by-id) instead of Averitt's PRO Tracking API, which needs a key, so Averitt can change it without notice. `track()` accepts carrier `'averitt'` or `'averitt express'`. `guessCarrier()` never returns Averitt: a 10-digit PRO has no format that sets it apart from other carriers' numbers

@@ -5,6 +5,7 @@ const FedEx = require('./carriers/fedEx');
 const GOFO = require('./carriers/gofo');
 const OnTrac = require('./carriers/onTrac');
 const PitneyBowes = require('./carriers/pitneyBowes');
+const TForceFreight = require('./carriers/tforceFreight');
 const UniUni = require('./carriers/uniUni');
 const XPO = require('./carriers/xpo');
 const UPS = require('./carriers/ups');
@@ -52,6 +53,7 @@ function Bloodhound(options) {
     const gofo = new GOFO(options && options.gofo);
     const onTrac = new OnTrac(options && options.onTrac);
     const pitneyBowes = new PitneyBowes(options && options.pitneyBowes);
+    const tforceFreight = new TForceFreight({ defaultTimezone: defaultTimezone });
     const uniUni = new UniUni(options && options.uniUni);
     const xpo = new XPO(options && options.xpo);
     const ups = new UPS(options && options.ups);
@@ -135,6 +137,8 @@ function Bloodhound(options) {
             carrier = onTrac;
         } else if (['newgistics', 'pitney bowes'].includes(options.carrier)) {
             carrier = pitneyBowes;
+        } else if (options.carrier === 'tforce freight') {
+            carrier = tforceFreight;
         } else if (options.carrier === 'uniuni') {
             carrier = uniUni;
         } else if (options.carrier === 'ups') {

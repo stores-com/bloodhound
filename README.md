@@ -7,7 +7,7 @@
 
 ![Elvis Presley & Bloodhound - Photo - 1964](https://res.cloudinary.com/mediocre/image/upload/v1562632498/rpkudq0xpyysdty9nkzk.jpg)
 
-Bloodhound is a Node.js package that allows you to retrieve tracking data from shipping carriers (Amazon, Averitt, DHL, FedEx, GOFO, UniUni, UPS, USPS, XPO) in a common format.
+Bloodhound is a Node.js package that allows you to retrieve tracking data from shipping carriers (Amazon, Averitt, DHL, FedEx, GOFO, TForce Freight, UniUni, UPS, USPS, XPO) in a common format.
 
 This module was inspired by the excellent `shipit` module. We built Bloodhound to provide better support for parsing of timestamps (read more below).
 
@@ -38,6 +38,7 @@ Bloodhound also examines each of the activity/movement/scan events for "shipped"
 - DHL
 - FedEx
 - GOFO
+- TForce Freight
 - UniUni
 - UPS
 - USPS
@@ -117,6 +118,10 @@ The Averitt carrier does not require any configuration. It reads Averitt's publi
 
 The GOFO Express carrier does not require any configuration. It works with GOFO tracking numbers (CR + 12 digits format).
 
+**tforceFreight**
+
+The TForce Freight carrier does not require any configuration. It submits the form on TForce Freight's public tracking page (https://www.tforcefreight.com/ltl/apps/Tracking) rather than calling TForce Freight's API, which is only open to its customers, so TForce Freight can change it without notice. It works with 9-digit TForce Freight tracking numbers (PRO numbers), and one missing its leading zero gets it back. TForce Freight tracking numbers can also be valid XPO ones, so `guessCarrier()` never returns TForce Freight: pass the carrier, `'TForce Freight'`.
+
 **uniUni**
 
 The UniUni carrier does not require any configuration. It works with UniUni tracking numbers (UUS + 16 letters and digits format). It uses the same lookup as UniUni's public tracking page rather than an issued API key, so UniUni can change it without notice.
@@ -127,9 +132,9 @@ The DHL API requires an API key: https://developer.dhl.com.
 
 **defaultTimezone**
 
-Carriers that return timestamps without a UTC offset — currently Averitt, DHL, Pitney Bowes, USPS, and UPS Mail Innovations — have their event timestamps interpreted in this timezone.
+Carriers that return timestamps without a UTC offset — currently Averitt, DHL, Pitney Bowes, TForce Freight, USPS, and UPS Mail Innovations — have their event timestamps interpreted in this timezone.
 
-If not provided, Averitt, DHL, Pitney Bowes and USPS use the local machine's timezone, which means the same tracking number can produce different timestamps on different machines. Set it explicitly. UPS uses UTC instead, so a Mail Innovations scan is never interpreted in the timezone of whichever machine happens to be running.
+If not provided, Averitt, DHL, Pitney Bowes, TForce Freight and USPS use the local machine's timezone, which means the same tracking number can produce different timestamps on different machines. Set it explicitly. UPS uses UTC instead, so a Mail Innovations scan is never interpreted in the timezone of whichever machine happens to be running.
 
 ```javascript
 const bloodhound = new Bloodhound({
