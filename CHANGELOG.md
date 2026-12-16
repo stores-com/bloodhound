@@ -7,9 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [5.4.0] - 2026-12-15
 ### Added
 - Old Dominion carrier (`carriers/oldDominion.js`). Uses Old Dominion's Tracking API through `@stores.com/old-dominion`, which needs the `username` and `password` of an odfl.com account in the `oldDominion` option. `track()` accepts carrier `'old dominion'`. `guessCarrier()` never returns Old Dominion: its tracking numbers have no format that sets them apart from other carriers' numbers
-- `shippedAt` is the Pickup Completed scan and `deliveredAt` is the Delivered scan. Old Dominion adds a Delivery Confirmed scan later, which stays in `events` only
-- Timestamps carry a UTC offset, so `defaultTimezone` doesn't apply
-- A tracking number Old Dominion doesn't know returns empty `events`
+    - `shippedAt` is the Pickup Completed scan and `deliveredAt` is the Delivered scan. Old Dominion adds a Delivery Confirmed scan later, which stays in `events` only
+    - Timestamps carry a UTC offset, so `defaultTimezone` doesn't apply
+    - A tracking number Old Dominion doesn't know returns empty `events`
 - Roadrunner carrier (`carriers/roadrunner.js`). Needs no configuration: it uses Roadrunner's tracking API (https://webservices.rrts.com/TrackWebApi), which is open to everyone. `track()` accepts carrier `'roadrunner'` or `'roadrunner freight'`, and a tracking number with or without its dash
     - `shippedAt` is the picked-up comment (`PU`) and `deliveredAt` is the delivered comment (`DEL` or `DES`). The calculated due date (`DUE`) isn't something that happened, so it's left out of `events`
     - Only the pickup and the delivery have an address. The other comments name a terminal in their text
