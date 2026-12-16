@@ -27,6 +27,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - `shippedAt` is the Picked Up status and `deliveredAt` is the Delivered status
     - Central Transport answers an unknown tracking number with "We were not able to create tracking report at this time" and nothing that sets it apart from a problem on its side, so that answer returns empty `events`
     - Timestamps have no UTC offset and are interpreted in `defaultTimezone`
+- Saia carrier (`carriers/saia.js`). Uses Saia's shipment web service through `@stores.com/saia`, which needs the `userId` and `password` of a saia.com account in the `saia` option. `track()` accepts carrier `'saia'` or `'saia ltl freight'`, and a tracking number with or without its check digit
+    - `deliveredAt` is the delivery time of a shipment whose status is Delivered. A shipment that was Delivered to Partner isn't delivered yet
+    - The delivery time is the driver's arrival. The Delivered event is when the driver left, so it can be a few minutes later
+    - Timestamps have no UTC offset and are interpreted in `defaultTimezone`
+    - A tracking number Saia doesn't know returns empty `events`
 
 ## [5.3.0] - 2026-12-15
 ### Added

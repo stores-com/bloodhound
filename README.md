@@ -7,7 +7,7 @@
 
 ![Elvis Presley & Bloodhound - Photo - 1964](https://res.cloudinary.com/mediocre/image/upload/v1562632498/rpkudq0xpyysdty9nkzk.jpg)
 
-Bloodhound is a Node.js package that allows you to retrieve tracking data from shipping carriers (AAA Cooper, Amazon, Averitt, Central Transport, DHL, Estes Express, FedEx, GOFO, Old Dominion, Roadrunner, TForce Freight, UniUni, UPS, USPS, XPO) in a common format.
+Bloodhound is a Node.js package that allows you to retrieve tracking data from shipping carriers (AAA Cooper, Amazon, Averitt, Central Transport, DHL, Estes Express, FedEx, GOFO, Old Dominion, Roadrunner, Saia, TForce Freight, UniUni, UPS, USPS, XPO) in a common format.
 
 This module was inspired by the excellent `shipit` module. We built Bloodhound to provide better support for parsing of timestamps (read more below).
 
@@ -43,6 +43,7 @@ Bloodhound also examines each of the activity/movement/scan events for "shipped"
 - GOFO
 - Old Dominion
 - Roadrunner
+- Saia
 - TForce Freight
 - UniUni
 - UPS
@@ -95,6 +96,10 @@ const bloodhound = new Bloodhound({
     oldDominion: {
         password: 'YOUR_ODFL_COM_PASSWORD',
         username: 'YOUR_ODFL_COM_USERNAME'
+    },
+    saia: {
+        password: 'YOUR_SAIA_COM_PASSWORD',
+        userId: 'YOUR_SAIA_COM_USER_ID'
     },
     ups: {
         client_id: 'YOUR_UPS_CLIENT_ID',
@@ -157,9 +162,9 @@ The DHL API requires an API key: https://developer.dhl.com.
 
 **defaultTimezone**
 
-Carriers that return timestamps without a UTC offset — currently AAA Cooper, Averitt, Central Transport, DHL, Pitney Bowes, Roadrunner, TForce Freight, USPS, and UPS Mail Innovations — have their event timestamps interpreted in this timezone.
+Carriers that return timestamps without a UTC offset — currently AAA Cooper, Averitt, Central Transport, DHL, Pitney Bowes, Roadrunner, Saia, TForce Freight, USPS, and UPS Mail Innovations — have their event timestamps interpreted in this timezone.
 
-If not provided, AAA Cooper, Averitt, Central Transport, DHL, Pitney Bowes, Roadrunner, TForce Freight and USPS use the local machine's timezone, which means the same tracking number can produce different timestamps on different machines. Set it explicitly. UPS uses UTC instead, so a Mail Innovations scan is never interpreted in the timezone of whichever machine happens to be running.
+If not provided, AAA Cooper, Averitt, Central Transport, DHL, Pitney Bowes, Roadrunner, Saia, TForce Freight and USPS use the local machine's timezone, which means the same tracking number can produce different timestamps on different machines. Set it explicitly. UPS uses UTC instead, so a Mail Innovations scan is never interpreted in the timezone of whichever machine happens to be running.
 
 ```javascript
 const bloodhound = new Bloodhound({
@@ -170,6 +175,10 @@ const bloodhound = new Bloodhound({
 **oldDominion**
 
 The Old Dominion API requires the username and password of an odfl.com account: https://www.odfl.com. It works with Old Dominion tracking numbers (PRO numbers). They have no format that sets them apart from other carriers' numbers, so `guessCarrier()` never returns Old Dominion: pass the carrier, `'Old Dominion'`.
+
+**saia**
+
+The Saia API requires the user ID and password of a saia.com account. It works with 11-digit Saia tracking numbers (PRO numbers), with or without the dash and check digit after them. They have no format that sets them apart from other carriers' numbers, so `guessCarrier()` never returns Saia: pass the carrier, `'Saia'` or `'Saia LTL Freight'`.
 
 **ups**
 

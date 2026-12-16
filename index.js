@@ -10,6 +10,7 @@ const OldDominion = require('./carriers/oldDominion');
 const OnTrac = require('./carriers/onTrac');
 const PitneyBowes = require('./carriers/pitneyBowes');
 const Roadrunner = require('./carriers/roadrunner');
+const Saia = require('./carriers/saia');
 const TForceFreight = require('./carriers/tforceFreight');
 const UniUni = require('./carriers/uniUni');
 const XPO = require('./carriers/xpo');
@@ -34,6 +35,10 @@ function Bloodhound(options) {
 
     if (options.pitneyBowes) {
         options.pitneyBowes.defaultTimezone = defaultTimezone;
+    }
+
+    if (options.saia) {
+        options.saia.defaultTimezone = defaultTimezone;
     }
 
     if (options.usps) {
@@ -63,6 +68,7 @@ function Bloodhound(options) {
     const onTrac = new OnTrac(options && options.onTrac);
     const pitneyBowes = new PitneyBowes(options && options.pitneyBowes);
     const roadrunner = new Roadrunner({ defaultTimezone: defaultTimezone });
+    const saia = new Saia(options && options.saia);
     const tforceFreight = new TForceFreight({ defaultTimezone: defaultTimezone });
     const uniUni = new UniUni(options && options.uniUni);
     const xpo = new XPO(options && options.xpo);
@@ -157,6 +163,8 @@ function Bloodhound(options) {
             carrier = pitneyBowes;
         } else if (['roadrunner', 'roadrunner freight'].includes(options.carrier)) {
             carrier = roadrunner;
+        } else if (['saia', 'saia ltl freight'].includes(options.carrier)) {
+            carrier = saia;
         } else if (options.carrier === 'tforce freight') {
             carrier = tforceFreight;
         } else if (options.carrier === 'uniuni') {
