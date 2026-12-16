@@ -1,5 +1,6 @@
 {
     "dependencies": {
+        "@stores.com/abf-freight": "~0.1.0",
         "@stores.com/fedex": "~0.5.1",
         "@stores.com/http-error": "~1.2.0",
         "@stores.com/old-dominion": "~0.1.0",
@@ -23,6 +24,7 @@
     "homepage": "https://github.com/stores-com/bloodhound",
     "keywords": [
         "aaa-cooper",
+        "abf-freight",
         "amazon",
         "averitt",
         "central-transport",

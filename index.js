@@ -1,4 +1,5 @@
 const AAACooper = require('./carriers/aaaCooper');
+const ABFFreight = require('./carriers/abfFreight');
 const Amazon = require('./carriers/amazon');
 const Averitt = require('./carriers/averitt');
 const CentralTransport = require('./carriers/centralTransport');
@@ -33,6 +34,10 @@ function Bloodhound(options) {
 
     options.dhl.defaultTimezone = defaultTimezone;
 
+    if (options.abfFreight) {
+        options.abfFreight.defaultTimezone = defaultTimezone;
+    }
+
     if (options.pitneyBowes) {
         options.pitneyBowes.defaultTimezone = defaultTimezone;
     }
@@ -57,6 +62,7 @@ function Bloodhound(options) {
     }
 
     const aaaCooper = new AAACooper({ defaultTimezone: defaultTimezone });
+    const abfFreight = new ABFFreight(options && options.abfFreight);
     const amazon = new Amazon(options && options.amazon);
     const averitt = new Averitt({ defaultTimezone: defaultTimezone });
     const centralTransport = new CentralTransport({ defaultTimezone: defaultTimezone });
@@ -141,6 +147,8 @@ function Bloodhound(options) {
 
         if (options.carrier === 'aaa cooper') {
             carrier = aaaCooper;
+        } else if (['abf freight', 'abf freight systems'].includes(options.carrier)) {
+            carrier = abfFreight;
         } else if (['amazon', 'amazon shipping'].includes(options.carrier)) {
             carrier = amazon;
         } else if (['averitt', 'averitt express'].includes(options.carrier)) {

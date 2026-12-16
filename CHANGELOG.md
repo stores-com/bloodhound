@@ -32,6 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - The delivery time is the driver's arrival. The Delivered event is when the driver left, so it can be a few minutes later
     - Timestamps have no UTC offset and are interpreted in `defaultTimezone`
     - A tracking number Saia doesn't know returns empty `events`
+- ABF Freight carrier (`carriers/abfFreight.js`). Uses ABF Freight's tracking API through `@stores.com/abf-freight`, which needs an `apiKey` in the `abfFreight` option. `track()` accepts carrier `'abf freight'` or `'abf freight systems'`
+    - The API has no history, so `events` holds at most two: the pickup (`shippedAt`) and the delivery (`deliveredAt`)
+    - Dates have no UTC offset and are interpreted in `defaultTimezone`. A date in an unknown format rejects
+    - A tracking number ABF Freight doesn't know returns empty `events`
 
 ## [5.3.0] - 2026-12-15
 ### Added
