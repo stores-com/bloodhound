@@ -36,6 +36,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - The API has no history, so `events` holds at most two: the pickup (`shippedAt`) and the delivery (`deliveredAt`)
     - Dates have no UTC offset and are interpreted in `defaultTimezone`. A date in an unknown format rejects
     - A tracking number ABF Freight doesn't know returns empty `events`
+- R+L Carriers carrier (`carriers/rlCarriers.js`). Uses R+L's ShipmentTracing API through `@stores.com/rl-carriers`, which needs an `apiKey` in the `rlCarriers` option. `track()` accepts carrier `'r+l'` or `'r+l carriers'`
+    - `shippedAt` is the picked-up status (`PKP`) and `deliveredAt` is the delivery time of a shipment whose status is Delivered
+    - Timestamps have no UTC offset and are interpreted in `defaultTimezone`. A date in an unknown format rejects
+    - A tracking number R+L doesn't know returns empty `events`
 
 ## [5.3.0] - 2026-12-15
 ### Added
