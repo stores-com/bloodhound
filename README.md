@@ -7,7 +7,7 @@
 
 ![Elvis Presley & Bloodhound - Photo - 1964](https://res.cloudinary.com/mediocre/image/upload/v1562632498/rpkudq0xpyysdty9nkzk.jpg)
 
-Bloodhound is a Node.js package that allows you to retrieve tracking data from shipping carriers (Amazon, Averitt, DHL, FedEx, GOFO, TForce Freight, UniUni, UPS, USPS, XPO) in a common format.
+Bloodhound is a Node.js package that allows you to retrieve tracking data from shipping carriers (Amazon, Averitt, DHL, FedEx, GOFO, Old Dominion, TForce Freight, UniUni, UPS, USPS, XPO) in a common format.
 
 This module was inspired by the excellent `shipit` module. We built Bloodhound to provide better support for parsing of timestamps (read more below).
 
@@ -38,6 +38,7 @@ Bloodhound also examines each of the activity/movement/scan events for "shipped"
 - DHL
 - FedEx
 - GOFO
+- Old Dominion
 - TForce Freight
 - UniUni
 - UPS
@@ -86,6 +87,10 @@ const bloodhound = new Bloodhound({
     fedEx: {
         api_key: 'abcdefghijklmnopqrstuvwxyz',
         secret_key: 'abcdefghijklmnopqrstuvwxyz'
+    },
+    oldDominion: {
+        password: 'YOUR_ODFL_COM_PASSWORD',
+        username: 'YOUR_ODFL_COM_USERNAME'
     },
     ups: {
         client_id: 'YOUR_UPS_CLIENT_ID',
@@ -141,6 +146,10 @@ const bloodhound = new Bloodhound({
     defaultTimezone: 'America/Chicago'
 });
 ```
+
+**oldDominion**
+
+The Old Dominion API requires the username and password of an odfl.com account: https://www.odfl.com. It works with Old Dominion tracking numbers (PRO numbers). They have no format that sets them apart from other carriers' numbers, so `guessCarrier()` never returns Old Dominion: pass the carrier, `'Old Dominion'`.
 
 **ups**
 

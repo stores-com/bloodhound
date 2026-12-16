@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.4.0] - 2026-12-15
+### Added
+- Old Dominion carrier (`carriers/oldDominion.js`). Uses Old Dominion's Tracking API through `@stores.com/old-dominion`, which needs the `username` and `password` of an odfl.com account in the `oldDominion` option. `track()` accepts carrier `'old dominion'`. `guessCarrier()` never returns Old Dominion: its tracking numbers have no format that sets them apart from other carriers' numbers
+- `shippedAt` is the Pickup Completed scan and `deliveredAt` is the Delivered scan. Old Dominion adds a Delivery Confirmed scan later, which stays in `events` only
+- Timestamps carry a UTC offset, so `defaultTimezone` doesn't apply
+- A tracking number Old Dominion doesn't know returns empty `events`
+
 ## [5.3.0] - 2026-12-15
 ### Added
 - TForce Freight carrier (`carriers/tforceFreight.js`). Needs no configuration: it submits the form on TForce Freight's public tracking page (https://www.tforcefreight.com/ltl/apps/Tracking) instead of calling TForce Freight's Tracking API, which is only open to its customers, so TForce Freight can change it without notice. `track()` accepts carrier `'tforce freight'`. `guessCarrier()` never returns TForce Freight: its 9-digit tracking numbers can also pass XPO's check digit

@@ -3,6 +3,7 @@ const Averitt = require('./carriers/averitt');
 const DHL = require('./carriers/dhl');
 const FedEx = require('./carriers/fedEx');
 const GOFO = require('./carriers/gofo');
+const OldDominion = require('./carriers/oldDominion');
 const OnTrac = require('./carriers/onTrac');
 const PitneyBowes = require('./carriers/pitneyBowes');
 const TForceFreight = require('./carriers/tforceFreight');
@@ -51,6 +52,7 @@ function Bloodhound(options) {
     const dhl = new DHL(options && options.dhl);
     const fedEx = new FedEx(options && options.fedEx);
     const gofo = new GOFO(options && options.gofo);
+    const oldDominion = new OldDominion(options && options.oldDominion);
     const onTrac = new OnTrac(options && options.onTrac);
     const pitneyBowes = new PitneyBowes(options && options.pitneyBowes);
     const tforceFreight = new TForceFreight({ defaultTimezone: defaultTimezone });
@@ -133,6 +135,8 @@ function Bloodhound(options) {
             carrier = fedEx;
         } else if (options.carrier === 'gofo') {
             carrier = gofo;
+        } else if (options.carrier === 'old dominion') {
+            carrier = oldDominion;
         } else if (['lasership', 'ontrac'].includes(options.carrier)) {
             carrier = onTrac;
         } else if (['newgistics', 'pitney bowes'].includes(options.carrier)) {
