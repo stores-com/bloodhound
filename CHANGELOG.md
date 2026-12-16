@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - `shippedAt` is the picked-up comment (`PU`) and `deliveredAt` is the delivered comment (`DEL` or `DES`). The calculated due date (`DUE`) isn't something that happened, so it's left out of `events`
     - Only the pickup and the delivery have an address. The other comments name a terminal in their text
     - Timestamps have no UTC offset and are interpreted in `defaultTimezone`
+- Estes Express carrier (`carriers/estes.js`). Needs no configuration: it calls the same endpoint as Estes's public tracking page (https://www.estes-express.com/myestes/shipment-tracking/) instead of Estes's API, which is only open to its customers, so Estes can change it without notice. `track()` accepts carrier `'estes'` or `'estes express'`, and a tracking number with or without its dash
+    - `shippedAt` is the Departed Pickup Location status and `deliveredAt` is the Delivered status
+    - `events` keep Estes's order, so the delivery is the newest event even when Estes recorded an earlier one a few minutes after it
+    - Timestamps carry a UTC offset, so `defaultTimezone` doesn't apply
 
 ## [5.3.0] - 2026-12-15
 ### Added

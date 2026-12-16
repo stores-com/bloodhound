@@ -7,7 +7,7 @@
 
 ![Elvis Presley & Bloodhound - Photo - 1964](https://res.cloudinary.com/mediocre/image/upload/v1562632498/rpkudq0xpyysdty9nkzk.jpg)
 
-Bloodhound is a Node.js package that allows you to retrieve tracking data from shipping carriers (Amazon, Averitt, DHL, FedEx, GOFO, Old Dominion, Roadrunner, TForce Freight, UniUni, UPS, USPS, XPO) in a common format.
+Bloodhound is a Node.js package that allows you to retrieve tracking data from shipping carriers (Amazon, Averitt, DHL, Estes Express, FedEx, GOFO, Old Dominion, Roadrunner, TForce Freight, UniUni, UPS, USPS, XPO) in a common format.
 
 This module was inspired by the excellent `shipit` module. We built Bloodhound to provide better support for parsing of timestamps (read more below).
 
@@ -36,6 +36,7 @@ Bloodhound also examines each of the activity/movement/scan events for "shipped"
 - Amazon
 - Averitt
 - DHL
+- Estes Express
 - FedEx
 - GOFO
 - Old Dominion
@@ -119,6 +120,10 @@ The Amazon Shipping carrier does not require any configuration. It works with Am
 **averitt**
 
 The Averitt carrier does not require any configuration. It reads Averitt's public LTL tracking page (https://tools.averitt.com/tracking/ltl/by-id) rather than Averitt's API, which needs a key, so Averitt can change it without notice. It works with 10-digit Averitt PROs, and a PRO missing its leading zero gets it back. A PRO has no format that sets it apart from other carriers' numbers, so `guessCarrier()` never returns Averitt: pass the carrier, `'Averitt'` or `'Averitt Express'`. The page gives a pickup and a delivery date and place, so `events` holds at most those two, and `shippedAt` and `deliveredAt` match them.
+
+**estes**
+
+The Estes Express carrier does not require any configuration. It uses the same lookup as Estes's public tracking page (https://www.estes-express.com/myestes/shipment-tracking/) rather than Estes's API, which is only open to its customers, so Estes can change it without notice. It works with 10-digit Estes tracking numbers (PRO numbers), with or without the dash after the third digit. They have no format that sets them apart from other carriers' numbers, so `guessCarrier()` never returns Estes: pass the carrier, `'Estes'` or `'Estes Express'`.
 
 **gofo**
 
