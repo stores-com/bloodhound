@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Only the pickup, the arrival at the destination and the delivery have an address. The other rows name a service center in their text
     - A voided tracking number returns empty `events`, the same as an unknown one
     - The page's dates have no UTC offset and are interpreted in `defaultTimezone`
+- Central Transport carrier (`carriers/centralTransport.js`). Needs no configuration: it calls the same endpoints as Central Transport's public tracking page (https://www.centraltransport.com/tools/track-shipment), so Central Transport can change them without notice. `track()` accepts carrier `'central transport'`
+    - `shippedAt` is the Picked Up status and `deliveredAt` is the Delivered status
+    - Central Transport answers an unknown tracking number with "We were not able to create tracking report at this time" and nothing that sets it apart from a problem on its side, so that answer returns empty `events`
+    - Timestamps have no UTC offset and are interpreted in `defaultTimezone`
 
 ## [5.3.0] - 2026-12-15
 ### Added
