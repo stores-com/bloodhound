@@ -6,6 +6,7 @@ const GOFO = require('./carriers/gofo');
 const OldDominion = require('./carriers/oldDominion');
 const OnTrac = require('./carriers/onTrac');
 const PitneyBowes = require('./carriers/pitneyBowes');
+const Roadrunner = require('./carriers/roadrunner');
 const TForceFreight = require('./carriers/tforceFreight');
 const UniUni = require('./carriers/uniUni');
 const XPO = require('./carriers/xpo');
@@ -55,6 +56,7 @@ function Bloodhound(options) {
     const oldDominion = new OldDominion(options && options.oldDominion);
     const onTrac = new OnTrac(options && options.onTrac);
     const pitneyBowes = new PitneyBowes(options && options.pitneyBowes);
+    const roadrunner = new Roadrunner({ defaultTimezone: defaultTimezone });
     const tforceFreight = new TForceFreight({ defaultTimezone: defaultTimezone });
     const uniUni = new UniUni(options && options.uniUni);
     const xpo = new XPO(options && options.xpo);
@@ -141,6 +143,8 @@ function Bloodhound(options) {
             carrier = onTrac;
         } else if (['newgistics', 'pitney bowes'].includes(options.carrier)) {
             carrier = pitneyBowes;
+        } else if (['roadrunner', 'roadrunner freight'].includes(options.carrier)) {
+            carrier = roadrunner;
         } else if (options.carrier === 'tforce freight') {
             carrier = tforceFreight;
         } else if (options.carrier === 'uniuni') {
