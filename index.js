@@ -1,3 +1,4 @@
+const AAACooper = require('./carriers/aaaCooper');
 const Amazon = require('./carriers/amazon');
 const Averitt = require('./carriers/averitt');
 const DHL = require('./carriers/dhl');
@@ -49,6 +50,7 @@ function Bloodhound(options) {
         options.dhl.dhlEcommerceSolutions = options.dhlEcommerceSolutions;
     }
 
+    const aaaCooper = new AAACooper({ defaultTimezone: defaultTimezone });
     const amazon = new Amazon(options && options.amazon);
     const averitt = new Averitt({ defaultTimezone: defaultTimezone });
     const dhl = new DHL(options && options.dhl);
@@ -129,7 +131,9 @@ function Bloodhound(options) {
 
         let carrier;
 
-        if (['amazon', 'amazon shipping'].includes(options.carrier)) {
+        if (options.carrier === 'aaa cooper') {
+            carrier = aaaCooper;
+        } else if (['amazon', 'amazon shipping'].includes(options.carrier)) {
             carrier = amazon;
         } else if (['averitt', 'averitt express'].includes(options.carrier)) {
             carrier = averitt;

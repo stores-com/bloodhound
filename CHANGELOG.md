@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - `shippedAt` is the Departed Pickup Location status and `deliveredAt` is the Delivered status
     - `events` keep Estes's order, so the delivery is the newest event even when Estes recorded an earlier one a few minutes after it
     - Timestamps carry a UTC offset, so `defaultTimezone` doesn't apply
+- AAA Cooper carrier (`carriers/aaaCooper.js`). Needs no configuration: it reads AAA Cooper's public tracking page instead of AAA Cooper's API, which needs a token, so AAA Cooper can change it without notice. `track()` accepts carrier `'aaa cooper'`, and a tracking number with or without its dash
+    - `shippedAt` is the picked-up row and `deliveredAt` is the delivered row
+    - Only the pickup, the arrival at the destination and the delivery have an address. The other rows name a service center in their text
+    - A voided tracking number returns empty `events`, the same as an unknown one
+    - The page's dates have no UTC offset and are interpreted in `defaultTimezone`
 
 ## [5.3.0] - 2026-12-15
 ### Added

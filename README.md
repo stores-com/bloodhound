@@ -7,7 +7,7 @@
 
 ![Elvis Presley & Bloodhound - Photo - 1964](https://res.cloudinary.com/mediocre/image/upload/v1562632498/rpkudq0xpyysdty9nkzk.jpg)
 
-Bloodhound is a Node.js package that allows you to retrieve tracking data from shipping carriers (Amazon, Averitt, DHL, Estes Express, FedEx, GOFO, Old Dominion, Roadrunner, TForce Freight, UniUni, UPS, USPS, XPO) in a common format.
+Bloodhound is a Node.js package that allows you to retrieve tracking data from shipping carriers (AAA Cooper, Amazon, Averitt, DHL, Estes Express, FedEx, GOFO, Old Dominion, Roadrunner, TForce Freight, UniUni, UPS, USPS, XPO) in a common format.
 
 This module was inspired by the excellent `shipit` module. We built Bloodhound to provide better support for parsing of timestamps (read more below).
 
@@ -33,6 +33,7 @@ Bloodhound can guess the carrier given a tracking number explicity through the `
 Bloodhound also examines each of the activity/movement/scan events for "shipped" and "delievered" event types (beyond simple electronic events like "shipping label created" or "manifest file sent"). When a matching event type is encountered Bloodhound returns a `shippedAt` and `deliveredAt` date.
 
 ## Supported Carriers
+- AAA Cooper
 - Amazon
 - Averitt
 - DHL
@@ -113,6 +114,10 @@ const data = await bloodhound.track('tracking number', 'FedEx');
 console.log(data);
 ```
 
+**aaaCooper**
+
+The AAA Cooper carrier does not require any configuration. It reads AAA Cooper's public tracking page rather than AAA Cooper's API, which needs a token, so AAA Cooper can change it without notice. It works with 8-digit AAA Cooper tracking numbers (PRO numbers), with or without the dash and check digit after them. They have no format that sets them apart from other carriers' numbers, so `guessCarrier()` never returns AAA Cooper: pass the carrier, `'AAA Cooper'`.
+
 **amazon**
 
 The Amazon Shipping carrier does not require any configuration. It works with Amazon Shipping tracking numbers (TBA/TBM/TBC format).
@@ -147,9 +152,9 @@ The DHL API requires an API key: https://developer.dhl.com.
 
 **defaultTimezone**
 
-Carriers that return timestamps without a UTC offset — currently Averitt, DHL, Pitney Bowes, Roadrunner, TForce Freight, USPS, and UPS Mail Innovations — have their event timestamps interpreted in this timezone.
+Carriers that return timestamps without a UTC offset — currently AAA Cooper, Averitt, DHL, Pitney Bowes, Roadrunner, TForce Freight, USPS, and UPS Mail Innovations — have their event timestamps interpreted in this timezone.
 
-If not provided, Averitt, DHL, Pitney Bowes, Roadrunner, TForce Freight and USPS use the local machine's timezone, which means the same tracking number can produce different timestamps on different machines. Set it explicitly. UPS uses UTC instead, so a Mail Innovations scan is never interpreted in the timezone of whichever machine happens to be running.
+If not provided, AAA Cooper, Averitt, DHL, Pitney Bowes, Roadrunner, TForce Freight and USPS use the local machine's timezone, which means the same tracking number can produce different timestamps on different machines. Set it explicitly. UPS uses UTC instead, so a Mail Innovations scan is never interpreted in the timezone of whichever machine happens to be running.
 
 ```javascript
 const bloodhound = new Bloodhound({
