@@ -4,6 +4,51 @@ const test = require('node:test');
 const Bloodhound = require('../../index');
 const GOFO = require('../../carriers/gofo');
 
+const deliveredResponse = {
+    code: 200,
+    data: {
+        error: { errorCount: 0, other: [] },
+        success: [{
+            trackEventList: [
+                {
+                    processCity: 'DALLAS',
+                    processCode: '205',
+                    processContent: 'Delivered',
+                    processDate: '2026-01-08T18:05:00Z',
+                    processPostCode: '75201',
+                    processProvince: 'TX'
+                },
+                {
+                    processCity: 'CHICAGO',
+                    processCode: '200',
+                    processContent: 'Picked up',
+                    processDate: '2026-01-05T15:30:00Z',
+                    processPostCode: '60601',
+                    processProvince: 'IL'
+                },
+                {
+                    processCity: 'DALLAS',
+                    processCode: '203',
+                    processContent: 'Out for delivery',
+                    processDate: '2026-01-08T13:10:00Z',
+                    processPostCode: '75201',
+                    processProvince: 'TX'
+                }
+            ]
+        }]
+    },
+    success: 1
+};
+
+const unknownResponse = {
+    code: 200,
+    data: {
+        error: { errorCount: 1, other: ['CR000000000000'] },
+        success: []
+    },
+    success: 1
+};
+
 test('GOFO', { timeout: 30000 }, async (t) => {
     const bloodhound = new Bloodhound();
 
@@ -54,109 +99,50 @@ test('GOFO', { timeout: 30000 }, async (t) => {
         });
     });
 
-    await t.test('gofo.track', { concurrency: true }, async (t) => {
-        await t.test('should return tracking information for a valid tracking number', async () => {
-            const actual = await bloodhound.track('CR000485623975', 'gofo');
+    await t.test('gofo.track', async (t) => {
+        await t.test('should return tracking information for a delivered package', async (t) => {
+            const fetchMock = t.mock.method(globalThis, 'fetch', async () => Response.json(deliveredResponse));
 
-            assert.strictEqual(actual.carrier, 'GOFO');
-            assert(actual.events.length > 0);
-            assert.strictEqual(typeof actual.url, 'string');
-            assert(actual.url.includes('CR000485623975'));
+            const actual = await bloodhound.track('cr 0001 2345 6789', 'gofo');
+
+            assert.deepStrictEqual(JSON.parse(fetchMock.mock.calls[0].arguments[1].body), { numberList: ['CR000123456789'] });
+            assert.deepStrictEqual(actual, {
+                carrier: 'GOFO',
+                deliveredAt: new Date('2026-01-08T18:05:00Z'),
+                events: [
+                    {
+                        address: { city: 'DALLAS', state: 'TX', zip: '75201' },
+                        date: new Date('2026-01-08T18:05:00Z'),
+                        description: 'Delivered',
+                        details: '205'
+                    },
+                    {
+                        address: { city: 'DALLAS', state: 'TX', zip: '75201' },
+                        date: new Date('2026-01-08T13:10:00Z'),
+                        description: 'Out for delivery',
+                        details: '203'
+                    },
+                    {
+                        address: { city: 'CHICAGO', state: 'IL', zip: '60601' },
+                        date: new Date('2026-01-05T15:30:00Z'),
+                        description: 'Picked up',
+                        details: '200'
+                    }
+                ],
+                raw: deliveredResponse,
+                shippedAt: new Date('2026-01-05T15:30:00Z'),
+                url: 'https://www.gofoexpress.com/tracking.html?searchID=CR000123456789'
+            });
         });
 
-        await t.test('should return empty events for invalid tracking number', async () => {
+        await t.test('should return empty events for an unknown tracking number', async (t) => {
+            t.mock.method(globalThis, 'fetch', async () => Response.json(unknownResponse));
+
             const actual = await bloodhound.track('CR000000000000', 'gofo');
 
-            assert.strictEqual(actual.carrier, 'GOFO');
-            assert.strictEqual(actual.events.length, 0);
-        });
-
-        await t.test('should handle tracking numbers with spaces', async () => {
-            const actual = await bloodhound.track('CR 0004 8562 3975', 'gofo');
-
-            assert.strictEqual(actual.carrier, 'GOFO');
-            assert(actual.events.length > 0);
-        });
-
-        await t.test('should handle lowercase tracking numbers', async () => {
-            const actual = await bloodhound.track('cr000485623975', 'gofo');
-
-            assert.strictEqual(actual.carrier, 'GOFO');
-            assert(actual.events.length > 0);
-        });
-
-        await t.test('should include location information when available', async () => {
-            const actual = await bloodhound.track('CR000485623975', 'gofo');
-
-            const eventsWithLocation = actual.events.filter(event =>
-                event.address.city || event.address.state
-            );
-
-            if (eventsWithLocation.length > 0) {
-                eventsWithLocation.forEach(event => {
-                    if (event.address.city) {
-                        assert(typeof event.address.city === 'string');
-                        assert(event.address.city.length > 0);
-                    }
-                    if (event.address.state) {
-                        assert(typeof event.address.state === 'string');
-                        assert(event.address.state.length > 0);
-                    }
-                });
-            }
-        });
-
-        await t.test('should return raw data in results', async () => {
-            const actual = await bloodhound.track('CR000485623975', 'gofo');
-
-            assert(Object.hasOwn(actual, 'raw'));
-
-            if (actual.raw) {
-                assert(typeof actual.raw === 'object');
-                assert(Object.hasOwn(actual.raw, 'success'));
-                assert(Object.hasOwn(actual.raw, 'data'));
-            }
-        });
-
-        await t.test('should sort events newest first', async () => {
-            const actual = await bloodhound.track('CR000485623975', 'gofo');
-
-            if (actual.events.length > 1) {
-                for (let i = 1; i < actual.events.length; i++) {
-                    const prevDate = new Date(actual.events[i - 1].date);
-                    const currDate = new Date(actual.events[i].date);
-                    assert(prevDate >= currDate, 'Events should be sorted newest first');
-                }
-            }
-        });
-
-        await t.test('should set deliveredAt for delivered packages', async () => {
-            const actual = await bloodhound.track('CR000485623975', 'gofo');
-
-            if (actual.deliveredAt) {
-                assert(actual.deliveredAt instanceof Date);
-            }
-        });
-
-        await t.test('should set shippedAt for packages in transit', async () => {
-            const actual = await bloodhound.track('CR000485623975', 'gofo');
-
-            if (actual.shippedAt) {
-                assert(actual.shippedAt instanceof Date);
-            }
-        });
-
-        await t.test('should verify event structure', async () => {
-            const actual = await bloodhound.track('CR000485623975', 'gofo');
-
-            actual.events.forEach(event => {
-                assert(Object.hasOwn(event, 'address'));
-                assert(Object.hasOwn(event, 'date'));
-                assert(Object.hasOwn(event, 'description'));
-                assert(event.date instanceof Date);
-                assert(typeof event.description === 'string');
-                assert(event.description.length > 0);
-            });
+            assert.deepStrictEqual(actual.events, []);
+            assert.strictEqual(actual.deliveredAt, undefined);
+            assert.strictEqual(actual.shippedAt, undefined);
         });
     });
 });
