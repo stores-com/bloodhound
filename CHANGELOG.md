@@ -4,6 +4,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.4.0] - 2026-12-15
+### Added
+- Old Dominion carrier (`carriers/oldDominion.js`). Uses Old Dominion's Tracking API through `@stores.com/old-dominion`, which needs the `username` and `password` of an odfl.com account in the `oldDominion` option. `track()` accepts carrier `'old dominion'`. `guessCarrier()` never returns Old Dominion: its tracking numbers have no format that sets them apart from other carriers' numbers
+    - `shippedAt` is the Pickup Completed scan and `deliveredAt` is the Delivered scan. Old Dominion adds a Delivery Confirmed scan later, which stays in `events` only
+    - Timestamps carry a UTC offset, so `defaultTimezone` doesn't apply
+    - A tracking number Old Dominion doesn't know returns empty `events`
+- Roadrunner carrier (`carriers/roadrunner.js`). Needs no configuration: it uses Roadrunner's tracking API (https://webservices.rrts.com/TrackWebApi), which is open to everyone. `track()` accepts carrier `'roadrunner'` or `'roadrunner freight'`, and a tracking number with or without its dash
+    - `shippedAt` is the picked-up comment (`PU`) and `deliveredAt` is the delivered comment (`DEL` or `DES`). The calculated due date (`DUE`) isn't something that happened, so it's left out of `events`
+    - Only the pickup and the delivery have an address. The other comments name a terminal in their text
+    - Timestamps have no UTC offset and are interpreted in `defaultTimezone`
+- Estes Express carrier (`carriers/estes.js`). Needs no configuration: it calls the same endpoint as Estes's public tracking page (https://www.estes-express.com/myestes/shipment-tracking/) instead of Estes's API, which is only open to its customers, so Estes can change it without notice. `track()` accepts carrier `'estes'` or `'estes express'`, and a tracking number with or without its dash
+    - `shippedAt` is the Departed Pickup Location status and `deliveredAt` is the Delivered status
+    - `events` keep Estes's order, so the delivery is the newest event even when Estes recorded an earlier one a few minutes after it
+    - Timestamps carry a UTC offset, so `defaultTimezone` doesn't apply
+- AAA Cooper carrier (`carriers/aaaCooper.js`). Needs no configuration: it reads AAA Cooper's public tracking page instead of AAA Cooper's API, which needs a token, so AAA Cooper can change it without notice. `track()` accepts carrier `'aaa cooper'`, and a tracking number with or without its dash
+    - `shippedAt` is the picked-up row and `deliveredAt` is the delivered row
+    - Only the pickup, the arrival at the destination and the delivery have an address. The other rows name a service center in their text
+    - A voided tracking number returns empty `events`, the same as an unknown one
+    - The page's dates have no UTC offset and are interpreted in `defaultTimezone`
+- Central Transport carrier (`carriers/centralTransport.js`). Needs no configuration: it calls the same endpoints as Central Transport's public tracking page (https://www.centraltransport.com/tools/track-shipment), so Central Transport can change them without notice. `track()` accepts carrier `'central transport'`, and a tracking number with or without dashes
+    - `shippedAt` is the Picked Up status. `deliveredAt` comes from the shipment's summary, since the history can leave out the delivery
+    - Central Transport answers an unknown tracking number with "We were not able to create tracking report at this time" and nothing that sets it apart from a problem on its side, so that answer returns empty `events`
+    - Timestamps have no UTC offset and are interpreted in `defaultTimezone`
+- Saia carrier (`carriers/saia.js`). Uses Saia's shipment web service through `@stores.com/saia`, which needs the `userId` and `password` of a saia.com account in the `saia` option. `track()` accepts carrier `'saia'` or `'saia ltl freight'`, and a tracking number with or without its check digit
+    - `deliveredAt` is the delivery time of a shipment whose status is Delivered. A shipment that was Delivered to Partner isn't delivered yet
+    - The delivery time is the driver's arrival. The Delivered event is when the driver left, so it can be a few minutes later
+    - `shippedAt` is the pickup time. It's midnight when a partner carrier picked the shipment up
+    - Timestamps have no UTC offset and are interpreted in `defaultTimezone`. A date in an unknown format rejects
+    - A tracking number Saia doesn't know returns empty `events`
+- ABF Freight carrier (`carriers/abfFreight.js`). Uses ABF Freight's tracking API through `@stores.com/abf-freight`, which needs an `apiKey` in the `abfFreight` option. `track()` accepts carrier `'abf freight'` or `'abf freight systems'`
+    - The API has no history, so `events` holds at most two: the pickup (`shippedAt`) and the delivery (`deliveredAt`)
+    - Dates have no UTC offset and are interpreted in `defaultTimezone`. A date in an unknown format rejects
+    - A tracking number ABF Freight doesn't know returns empty `events`
+- R+L Carriers carrier (`carriers/rlCarriers.js`). Uses R+L's ShipmentTracing API through `@stores.com/rl-carriers`, which needs an `apiKey` in the `rlCarriers` option. `track()` accepts carrier `'r+l'` or `'r+l carriers'`
+    - `shippedAt` is the picked-up status (`PKP`) and `deliveredAt` is the delivery time of a shipment whose status is Delivered
+    - Timestamps have no UTC offset and are interpreted in `defaultTimezone`. A date in an unknown format rejects
+    - A tracking number R+L doesn't know returns empty `events`
+
 ## [5.3.0] - 2026-12-15
 ### Added
 - TForce Freight carrier (`carriers/tforceFreight.js`). Needs no configuration: it submits the form on TForce Freight's public tracking page (https://www.tforcefreight.com/ltl/apps/Tracking) instead of calling TForce Freight's Tracking API, which is only open to its customers, so TForce Freight can change it without notice. `track()` accepts carrier `'tforce freight'`. `guessCarrier()` never returns TForce Freight: its 9-digit tracking numbers can also pass XPO's check digit

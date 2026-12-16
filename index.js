@@ -1,10 +1,18 @@
+const AAACooper = require('./carriers/aaaCooper');
+const ABFFreight = require('./carriers/abfFreight');
 const Amazon = require('./carriers/amazon');
 const Averitt = require('./carriers/averitt');
+const CentralTransport = require('./carriers/centralTransport');
 const DHL = require('./carriers/dhl');
+const Estes = require('./carriers/estes');
 const FedEx = require('./carriers/fedEx');
 const GOFO = require('./carriers/gofo');
+const OldDominion = require('./carriers/oldDominion');
 const OnTrac = require('./carriers/onTrac');
 const PitneyBowes = require('./carriers/pitneyBowes');
+const RLCarriers = require('./carriers/rlCarriers');
+const Roadrunner = require('./carriers/roadrunner');
+const Saia = require('./carriers/saia');
 const TForceFreight = require('./carriers/tforceFreight');
 const UniUni = require('./carriers/uniUni');
 const XPO = require('./carriers/xpo');
@@ -27,8 +35,20 @@ function Bloodhound(options) {
 
     options.dhl.defaultTimezone = defaultTimezone;
 
+    if (options.abfFreight) {
+        options.abfFreight.defaultTimezone = defaultTimezone;
+    }
+
     if (options.pitneyBowes) {
         options.pitneyBowes.defaultTimezone = defaultTimezone;
+    }
+
+    if (options.rlCarriers) {
+        options.rlCarriers.defaultTimezone = defaultTimezone;
+    }
+
+    if (options.saia) {
+        options.saia.defaultTimezone = defaultTimezone;
     }
 
     if (options.usps) {
@@ -46,13 +66,21 @@ function Bloodhound(options) {
         options.dhl.dhlEcommerceSolutions = options.dhlEcommerceSolutions;
     }
 
+    const aaaCooper = new AAACooper({ defaultTimezone: defaultTimezone });
+    const abfFreight = new ABFFreight(options && options.abfFreight);
     const amazon = new Amazon(options && options.amazon);
     const averitt = new Averitt({ defaultTimezone: defaultTimezone });
+    const centralTransport = new CentralTransport({ defaultTimezone: defaultTimezone });
     const dhl = new DHL(options && options.dhl);
+    const estes = new Estes();
     const fedEx = new FedEx(options && options.fedEx);
     const gofo = new GOFO(options && options.gofo);
+    const oldDominion = new OldDominion(options && options.oldDominion);
     const onTrac = new OnTrac(options && options.onTrac);
     const pitneyBowes = new PitneyBowes(options && options.pitneyBowes);
+    const rlCarriers = new RLCarriers(options && options.rlCarriers);
+    const roadrunner = new Roadrunner({ defaultTimezone: defaultTimezone });
+    const saia = new Saia(options && options.saia);
     const tforceFreight = new TForceFreight({ defaultTimezone: defaultTimezone });
     const uniUni = new UniUni(options && options.uniUni);
     const xpo = new XPO(options && options.xpo);
@@ -123,20 +151,36 @@ function Bloodhound(options) {
 
         let carrier;
 
-        if (['amazon', 'amazon shipping'].includes(options.carrier)) {
+        if (options.carrier === 'aaa cooper') {
+            carrier = aaaCooper;
+        } else if (['abf freight', 'abf freight systems'].includes(options.carrier)) {
+            carrier = abfFreight;
+        } else if (['amazon', 'amazon shipping'].includes(options.carrier)) {
             carrier = amazon;
         } else if (['averitt', 'averitt express'].includes(options.carrier)) {
             carrier = averitt;
+        } else if (options.carrier === 'central transport') {
+            carrier = centralTransport;
         } else if (options.carrier === 'dhl') {
             carrier = dhl;
+        } else if (['estes', 'estes express'].includes(options.carrier)) {
+            carrier = estes;
         } else if (options.carrier === 'fedex') {
             carrier = fedEx;
         } else if (options.carrier === 'gofo') {
             carrier = gofo;
+        } else if (options.carrier === 'old dominion') {
+            carrier = oldDominion;
         } else if (['lasership', 'ontrac'].includes(options.carrier)) {
             carrier = onTrac;
         } else if (['newgistics', 'pitney bowes'].includes(options.carrier)) {
             carrier = pitneyBowes;
+        } else if (['r+l', 'r+l carriers'].includes(options.carrier)) {
+            carrier = rlCarriers;
+        } else if (['roadrunner', 'roadrunner freight'].includes(options.carrier)) {
+            carrier = roadrunner;
+        } else if (['saia', 'saia ltl freight'].includes(options.carrier)) {
+            carrier = saia;
         } else if (options.carrier === 'tforce freight') {
             carrier = tforceFreight;
         } else if (options.carrier === 'uniuni') {
