@@ -19,11 +19,11 @@ const deliveredDay = {
     ]
 };
 
-// Answers the shipment request with a key, then the history request with the specified days
-function mockFetch(t, days) {
+// Answers the shipment request, then the history request with the specified days
+function mockFetch(t, days, shipment) {
     return t.mock.method(globalThis, 'fetch', (url) => {
         if (url.endsWith('/GetTraceLegStatus')) {
-            return Promise.resolve(Response.json({ d: { ServerResponseFailed: false, ShipmentInfo: [{ ProNumKey: 42 }] } }));
+            return Promise.resolve(Response.json({ d: { ServerResponseFailed: false, ShipmentInfo: [{ IsDelivered: false, ProNumKey: 42, ...shipment }] } }));
         }
 
         return Promise.resolve(Response.json({ d: { TrackingHistories: days } }));
@@ -34,14 +34,14 @@ test('Central Transport', async (t) => {
     const bloodhound = new Bloodhound({ defaultTimezone: 'America/Chicago' });
 
     await t.test('should map a delivered shipment in defaultTimezone, newest event first', async (t) => {
-        const fetchMock = mockFetch(t, [deliveredDay, pickedUpDay]);
-        const actual = await bloodhound.track('123456789', 'Central Transport');
+        const fetchMock = mockFetch(t, [deliveredDay, pickedUpDay], { IsDelivered: true, StatusDate: '1/8/2026 11:14 AM' });
+        const actual = await bloodhound.track('123-456789', 'Central Transport');
 
         assert.deepStrictEqual(JSON.parse(fetchMock.mock.calls[0].arguments[1].body), { data: { items: [{ id: 0, number: '123456789' }], type: '1', typeName: 'PRO' } });
         assert.deepStrictEqual(JSON.parse(fetchMock.mock.calls[1].arguments[1].body), { pro: '123456789', proNumKey: 42 });
         assert.strictEqual(actual.carrier, 'Central Transport');
         assert.strictEqual(actual.url, 'https://www.centraltransport.com/tools/track-shipment');
-        assert.deepStrictEqual(actual.deliveredAt, new Date('2026-01-08T17:13:54.000Z'));
+        assert.deepStrictEqual(actual.deliveredAt, new Date('2026-01-08T17:14:00.000Z'));
         assert.deepStrictEqual(actual.shippedAt, new Date('2026-01-06T20:30:29.000Z'));
         assert.deepStrictEqual(actual.events.map(event => event.description), ['Delivered', 'Out For Delivery', 'Arrived Original Service Center', 'Picked Up']);
         assert.deepStrictEqual(actual.events[0], {
@@ -49,6 +49,13 @@ test('Central Transport', async (t) => {
             date: new Date('2026-01-08T17:13:54.000Z'),
             description: 'Delivered'
         });
+    });
+
+    await t.test('should set deliveredAt when the history leaves out the delivery', async (t) => {
+        mockFetch(t, [pickedUpDay], { IsDelivered: true, StatusDate: '1/8/2026 11:14 AM' });
+        const actual = await bloodhound.track('123456789', 'Central Transport');
+
+        assert.deepStrictEqual(actual.deliveredAt, new Date('2026-01-08T17:14:00.000Z'));
     });
 
     await t.test('should leave deliveredAt unset until the shipment is delivered', async (t) => {

@@ -1,22 +1,12 @@
-const moment = require('moment-timezone');
-
 const ABFFreightClient = require('@stores.com/abf-freight');
+
+const parseDate = require('../util/parseDate');
 
 // ABF Freight writes the delivery date and the pickup date differently in the same response
 const DATE_FORMATS = ['MM/DD/YYYY h:mm A', 'YYYY-MM-DD h:mm A'];
 
 function ABFFreight(options) {
     const abfFreight = new ABFFreightClient(options);
-
-    function parseDate(date, time) {
-        const result = moment.tz(`${date} ${time}`, DATE_FORMATS, true, options.defaultTimezone);
-
-        if (!result.isValid()) {
-            throw new Error(`ABF Freight date "${date} ${time}" is not in a known format`);
-        }
-
-        return result.toDate();
-    }
 
     this.track = async (trackingNumber) => {
         const results = {
@@ -40,7 +30,7 @@ function ABFFreight(options) {
 
         // ABF Freight gives the pickup, the delivery and the current status, but no history
         if (shipment.SHORTSTATUS2 === 'Delivered') {
-            results.deliveredAt = parseDate(shipment.DELIVERYDATE, shipment.DELIVERYTIME);
+            results.deliveredAt = parseDate(`${shipment.DELIVERYDATE} ${shipment.DELIVERYTIME}`, DATE_FORMATS, options.defaultTimezone);
 
             results.events.push({
                 address: {
@@ -54,7 +44,7 @@ function ABFFreight(options) {
         }
 
         if (shipment.PICKUP) {
-            results.shippedAt = parseDate(shipment.PICKUP, shipment.PICKUPTIME);
+            results.shippedAt = parseDate(`${shipment.PICKUP} ${shipment.PICKUPTIME}`, DATE_FORMATS, options.defaultTimezone);
 
             results.events.push({
                 address: {

@@ -1,6 +1,8 @@
 const async = require('async');
 const moment = require('moment-timezone');
 
+const parseDate = require('../util/parseDate');
+
 // A 4xx is a permanent answer for this tracking number, so it is not retried. A transport failure has no status to
 // judge and stays retryable.
 function post(path, body) {
@@ -24,6 +26,9 @@ function post(path, body) {
 
 function CentralTransport(options) {
     this.track = async (trackingNumber) => {
+        // Central Transport's lookup doesn't accept dashes
+        trackingNumber = trackingNumber.replace(/-/g, '');
+
         const results = {
             carrier: 'Central Transport',
             events: [],
@@ -43,10 +48,12 @@ function CentralTransport(options) {
             return results;
         }
 
+        const shipment = results.raw.ShipmentInfo[0];
+
         // The history is only returned with the key from the first response
         results.raw = await post('/tools/track-shipment.aspx/GetTrackDetails', {
             pro: trackingNumber,
-            proNumKey: results.raw.ShipmentInfo[0].ProNumKey
+            proNumKey: shipment.ProNumKey
         });
 
         // Days and the items in them are newest first
@@ -63,7 +70,11 @@ function CentralTransport(options) {
             };
         }));
 
-        results.deliveredAt = results.events.find(event => event.description === 'Delivered')?.date;
+        // The history can leave out the delivery
+        if (shipment.IsDelivered) {
+            results.deliveredAt = parseDate(shipment.StatusDate, 'M/D/YYYY h:mm A', options.defaultTimezone);
+        }
+
         results.shippedAt = results.events.find(event => event.description === 'Picked Up')?.date;
 
         return results;

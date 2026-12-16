@@ -60,7 +60,7 @@ test('ABF Freight', async (t) => {
     await t.test('should reject a date in an unknown format', async (t) => {
         mockFetch(t, '<SHIPMENTS><SHIPMENT><PICKUP>6 January</PICKUP><PICKUPTIME>1:55 PM</PICKUPTIME></SHIPMENT></SHIPMENTS>');
 
-        await assert.rejects(bloodhound.track('012345678', 'ABF Freight'), { message: 'ABF Freight date "6 January 1:55 PM" is not in a known format' });
+        await assert.rejects(bloodhound.track('012345678', 'ABF Freight'), { message: 'Date "6 January 1:55 PM" is not in a known format' });
     });
 
     await t.test('should return empty events for an unknown tracking number', async (t) => {

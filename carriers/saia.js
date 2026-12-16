@@ -2,6 +2,8 @@ const moment = require('moment-timezone');
 
 const SaiaClient = require('@stores.com/saia');
 
+const parseDate = require('../util/parseDate');
+
 function Saia(options) {
     const saia = new SaiaClient(options);
 
@@ -32,16 +34,16 @@ function Saia(options) {
                 city: item.City,
                 state: item.State
             },
-            date: moment.tz(item.ActivityDateTime, options.defaultTimezone).toDate(),
+            date: parseDate(item.ActivityDateTime, moment.ISO_8601, options.defaultTimezone),
             description: item.Activity
         }));
 
         if (results.raw.CurrentStatus === 'Delivered') {
-            results.deliveredAt = moment.tz(results.raw.DeliveryDateTime, options.defaultTimezone).toDate();
+            results.deliveredAt = parseDate(results.raw.DeliveryDateTime, moment.ISO_8601, options.defaultTimezone);
         }
 
         if (results.raw.PickupDateTime) {
-            results.shippedAt = moment.tz(results.raw.PickupDateTime, options.defaultTimezone).toDate();
+            results.shippedAt = parseDate(results.raw.PickupDateTime, moment.ISO_8601, options.defaultTimezone);
         }
 
         return results;

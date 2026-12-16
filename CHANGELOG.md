@@ -23,14 +23,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Only the pickup, the arrival at the destination and the delivery have an address. The other rows name a service center in their text
     - A voided tracking number returns empty `events`, the same as an unknown one
     - The page's dates have no UTC offset and are interpreted in `defaultTimezone`
-- Central Transport carrier (`carriers/centralTransport.js`). Needs no configuration: it calls the same endpoints as Central Transport's public tracking page (https://www.centraltransport.com/tools/track-shipment), so Central Transport can change them without notice. `track()` accepts carrier `'central transport'`
-    - `shippedAt` is the Picked Up status and `deliveredAt` is the Delivered status
+- Central Transport carrier (`carriers/centralTransport.js`). Needs no configuration: it calls the same endpoints as Central Transport's public tracking page (https://www.centraltransport.com/tools/track-shipment), so Central Transport can change them without notice. `track()` accepts carrier `'central transport'`, and a tracking number with or without dashes
+    - `shippedAt` is the Picked Up status. `deliveredAt` comes from the shipment's summary, since the history can leave out the delivery
     - Central Transport answers an unknown tracking number with "We were not able to create tracking report at this time" and nothing that sets it apart from a problem on its side, so that answer returns empty `events`
     - Timestamps have no UTC offset and are interpreted in `defaultTimezone`
 - Saia carrier (`carriers/saia.js`). Uses Saia's shipment web service through `@stores.com/saia`, which needs the `userId` and `password` of a saia.com account in the `saia` option. `track()` accepts carrier `'saia'` or `'saia ltl freight'`, and a tracking number with or without its check digit
     - `deliveredAt` is the delivery time of a shipment whose status is Delivered. A shipment that was Delivered to Partner isn't delivered yet
     - The delivery time is the driver's arrival. The Delivered event is when the driver left, so it can be a few minutes later
-    - Timestamps have no UTC offset and are interpreted in `defaultTimezone`
+    - `shippedAt` is the pickup time. It's midnight when a partner carrier picked the shipment up
+    - Timestamps have no UTC offset and are interpreted in `defaultTimezone`. A date in an unknown format rejects
     - A tracking number Saia doesn't know returns empty `events`
 - ABF Freight carrier (`carriers/abfFreight.js`). Uses ABF Freight's tracking API through `@stores.com/abf-freight`, which needs an `apiKey` in the `abfFreight` option. `track()` accepts carrier `'abf freight'` or `'abf freight systems'`
     - The API has no history, so `events` holds at most two: the pickup (`shippedAt`) and the delivery (`deliveredAt`)

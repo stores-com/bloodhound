@@ -55,7 +55,7 @@ test('R+L Carriers', async (t) => {
     await t.test('should reject a date in an unknown format', async (t) => {
         mockFetch(t, { Shipments: [{ DeliveryDate: { Date: '01/08/2026', Time: '' }, ShortStatus: 'Delivered', StatusHistory: deliveredStatuses }] });
 
-        await assert.rejects(bloodhound.track('AB1234567', 'R+L Carriers'), { message: 'R+L Carriers date "01/08/2026 " is not in a known format' });
+        await assert.rejects(bloodhound.track('AB1234567', 'R+L Carriers'), { message: 'Date "01/08/2026 " is not in a known format' });
     });
 
     await t.test('should return empty events for an unknown tracking number', async (t) => {

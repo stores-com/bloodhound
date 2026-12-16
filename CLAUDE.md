@@ -27,6 +27,7 @@ There is no explicit lint command, but the project uses ESLint with configuratio
 - `carriers/`: Individual carrier implementations (aaaCooper.js, abfFreight.js, amazon.js, averitt.js, centralTransport.js, dhl.js, dhlEcommerceSolutions.js, estes.js, fedEx.js, gofo.js, oldDominion.js, onTrac.js, pitneyBowes.js, rlCarriers.js, roadrunner.js, saia.js, tforceFreight.js, uniUni.js, ups.js, usps.js, xpo.js)
 - `util/`: Utility modules for shared functionality
   - `checkDigit.js`: Validation utilities for tracking numbers
+  - `parseDate.js`: Parses a date in a known format and throws for any other
 
 ### Key Design Patterns
 

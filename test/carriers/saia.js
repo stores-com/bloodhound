@@ -58,6 +58,12 @@ test('Saia', async (t) => {
         assert.strictEqual(actual.shippedAt, undefined);
     });
 
+    await t.test('should reject a date in an unknown format', async (t) => {
+        mockFetch(t, '<CurrentStatus>Delivered</CurrentStatus><DeliveryDateTime /><PickupDateTime /><History />');
+
+        await assert.rejects(bloodhound.track('12345678901', 'Saia'), { message: 'Date "" is not in a known format' });
+    });
+
     await t.test('should return empty events for an unknown tracking number', async (t) => {
         mockFetch(t, '<Code>DNF</Code><Element>ProNumber</Element><Fault>C</Fault><Message>Pro Number not found</Message>');
         const actual = await bloodhound.track('12345678901', 'Saia');

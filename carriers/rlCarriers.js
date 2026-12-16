@@ -1,22 +1,12 @@
-const moment = require('moment-timezone');
-
 const RLCarriersClient = require('@stores.com/rl-carriers');
+
+const parseDate = require('../util/parseDate');
 
 // R+L writes 2 PM as 02:00:00 PM in the history and as 14:00:00 PM in the delivery date. This reads both.
 const DATE_FORMAT = 'MM/DD/YYYY HH:mm:ss A';
 
 function RLCarriers(options) {
     const rlCarriers = new RLCarriersClient(options);
-
-    function parseDate(dateTime) {
-        const result = moment.tz(`${dateTime.Date} ${dateTime.Time}`, DATE_FORMAT, true, options.defaultTimezone);
-
-        if (!result.isValid()) {
-            throw new Error(`R+L Carriers date "${dateTime.Date} ${dateTime.Time}" is not in a known format`);
-        }
-
-        return result.toDate();
-    }
 
     this.track = async (trackingNumber) => {
         const results = {
@@ -47,12 +37,12 @@ function RLCarriers(options) {
                 state: status.State,
                 zip: status.ZipCode
             },
-            date: parseDate(status),
+            date: parseDate(`${status.Date} ${status.Time}`, DATE_FORMAT, options.defaultTimezone),
             description: status.Description
         }));
 
         if (shipment.ShortStatus === 'Delivered') {
-            results.deliveredAt = parseDate(shipment.DeliveryDate);
+            results.deliveredAt = parseDate(`${shipment.DeliveryDate.Date} ${shipment.DeliveryDate.Time}`, DATE_FORMAT, options.defaultTimezone);
         }
 
         results.shippedAt = results.events[statuses.findIndex(status => status.StatusCode === 'PKP')]?.date;
